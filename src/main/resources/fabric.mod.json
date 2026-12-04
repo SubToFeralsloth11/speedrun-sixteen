@@ -1,0 +1,6 @@
+{ "schemaVersion": 1, "id": "speedrun_sixteen", "version": "${version}", "name": "1.16 Speedrun Kit",
+  "description": "Brings the 1.16.1 speedrunning experience to 26.2: 1.16.1 piglin bartering, no piglin brutes in bastions, more surface lava pools, an IGT/RTA timer with auto splits, instant new-seed resets, and an eye of ender stronghold calculator.",
+  "authors": ["SubToFeralsloth11"], "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.sixteen.SixteenClient"] },
+  "depends": { "fabricloader": ">=0.19", "fabric-api": "*", "minecraft": "26.2" } }
