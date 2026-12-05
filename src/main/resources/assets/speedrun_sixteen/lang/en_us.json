@@ -1,6 +1,6 @@
 {
   "key.category.speedrun_sixteen.main": "1.16 Speedrun Kit",
   "key.speedrun_sixteen.reset": "New speedrun world (reset)",
-  "key.speedrun_sixteen.timer": "Show / hide timer",
+  "key.speedrun_sixteen.timer": "Turn timer on / off (this world)",
   "key.speedrun_sixteen.clear_eyes": "Clear eye of ender throws"
 }

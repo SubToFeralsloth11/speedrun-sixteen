@@ -63,12 +63,19 @@ public final class SixteenClient implements ClientModInitializer {
                     Config.save();
                     b.setMessage(difficultyLabel());
                 }).tooltip(Tooltip.create(Component.literal("Difficulty of worlds made by New Speedrun"))).bounds(6, y + 24, bw, 20).build());
-            } else if (screen instanceof PauseScreen && mc.isLocalServer()) {
-                Screens.getWidgets(screen).add(Button.builder(Component.literal("§aNew Speedrun"),
+            } else if (screen instanceof PauseScreen) {
+                Screens.getWidgets(screen).add(Button.builder(timerLabel(), b -> {
+                    RunTimer.setEnabled(!RunTimer.enabled);
+                    b.setMessage(timerLabel());
+                }).tooltip(Tooltip.create(Component.literal("Time this world or not. Saved per world; New Speedrun worlds start on")))
+                        .bounds(w - 116, h - (mc.isLocalServer() ? 50 : 26), 110, 20).build());
+                if (mc.isLocalServer()) Screens.getWidgets(screen).add(Button.builder(Component.literal("§aNew Speedrun"),
                         b -> WorldReset.reset(mc)).bounds(w - 116, h - 26, 110, 20).build());
             }
         });
     }
+
+    static Component timerLabel() { return Component.literal(RunTimer.enabled ? "Timer: §aON" : "Timer: §cOFF"); }
 
     static Component difficultyLabel() { return Component.literal("Difficulty: ").append(Config.difficulty.getDisplayName()); }
 
@@ -80,7 +87,7 @@ public final class SixteenClient implements ClientModInitializer {
         playerId = mc.player == null ? null : mc.player.getUUID();
         RunTimer.tick(mc);
         EyeTracker.tick(mc);
-        while (timerKey.consumeClick()) { Config.showTimer = !Config.showTimer; Config.save(); }
+        while (timerKey.consumeClick()) RunTimer.setEnabled(!RunTimer.enabled);
         while (clearEyesKey.consumeClick()) EyeTracker.clear();
         // Reset last: it leaves the world, so nothing after it may touch the level.
         boolean reset = false;
@@ -92,7 +99,7 @@ public final class SixteenClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         List<String> lines = new ArrayList<>();
-        if (Config.showTimer) timerLines(mc, lines);
+        if (RunTimer.enabled) timerLines(mc, lines);
         eyeLines(mc, lines);
         if (lines.isEmpty()) return;
         Font font = mc.font;

@@ -14,7 +14,6 @@ import java.util.Properties;
 final class Config {
     static Difficulty difficulty = Difficulty.EASY;
     static int worldCount;
-    static boolean showTimer = true;
     /** Personal best IGT in nanoseconds (0 = none) and the split times of that run. */
     static long pbIgt;
     static final long[] pbSplits = new long[RunTimer.Split.values().length];
@@ -28,7 +27,6 @@ final class Config {
         Difficulty d = Difficulty.byName(p.getProperty("resetDifficulty", "easy"));
         if (d != null) difficulty = d;
         worldCount = Integer.parseInt(p.getProperty("worldCount", "0"));
-        showTimer = !"false".equals(p.getProperty("showTimer"));
         pbIgt = Long.parseLong(p.getProperty("pb.igt", "0"));
         for (RunTimer.Split s : RunTimer.Split.values()) pbSplits[s.ordinal()] = Long.parseLong(p.getProperty("pb." + s.name(), "0"));
     }
@@ -37,7 +35,6 @@ final class Config {
         Properties p = new Properties();
         p.setProperty("resetDifficulty", difficulty.getSerializedName());
         p.setProperty("worldCount", "" + worldCount);
-        p.setProperty("showTimer", "" + showTimer);
         p.setProperty("pb.igt", "" + pbIgt);
         for (RunTimer.Split s : RunTimer.Split.values()) p.setProperty("pb." + s.name(), "" + pbSplits[s.ordinal()]);
         try {

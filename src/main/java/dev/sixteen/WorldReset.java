@@ -31,6 +31,7 @@ final class WorldReset {
         }
         LevelSettings settings = new LevelSettings(name, GameType.SURVIVAL,
                 new LevelSettings.DifficultySettings(Config.difficulty, false, false), false, WorldDataConfiguration.DEFAULT);
+        RunTimer.nextWorldIsRun = true;
         mc.createWorldOpenFlows().createFreshLevel(folder, settings, WorldOptions.defaultWithRandomSeed(),
                 WorldPresets::createNormalWorldDimensions, new TitleScreen());
     }

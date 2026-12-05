@@ -45,6 +45,17 @@ final class RunTimer {
     private static boolean haveSnap;
     private static Path worldFile;
 
+    /** Whether this world is timed. Worlds made by New Speedrun start on; any other world starts off. Saved per world. */
+    static boolean enabled;
+    /** Set by {@link WorldReset} so the world it is about to create starts with the timer on. */
+    static boolean nextWorldIsRun;
+
+    static void setEnabled(boolean on) {
+        enabled = on;
+        haveSnap = false; // fresh start-on-move snapshot, so turning it on doesn't start an unstarted run by itself
+        save();
+    }
+
     /** Structure flags, written on the integrated server thread. */
     static volatile boolean inBastion, inFortress, inStronghold;
 
@@ -62,14 +73,14 @@ final class RunTimer {
         if (!inWorld) joinWorld(mc);
 
         LocalPlayer p = mc.player;
-        if (!started && !finished) {
+        if (enabled && !started && !finished) {
             if (!haveSnap) { snapYaw = p.getYRot(); snapPitch = p.getXRot(); haveSnap = true; }
             if (mc.gui.screen() == null && (anyInput(mc.options) || p.getYRot() != snapYaw || p.getXRot() != snapPitch)) {
                 started = true;
                 delta = 0;
             }
         }
-        counting = started && !finished;
+        counting = enabled && started && !finished;
         if (!counting) return;
 
         rta += delta;
@@ -97,7 +108,7 @@ final class RunTimer {
 
     /** Credits opened: the dragon is dead and the run is complete. */
     static void finish() {
-        if (!started || finished) return;
+        if (!enabled || !started || finished) return;
         finished = true;
         counting = false;
         newPb = Config.pbIgt == 0 || igt < Config.pbIgt;
@@ -135,6 +146,8 @@ final class RunTimer {
         inBastion = inFortress = inStronghold = false;
         var server = mc.getSingleplayerServer();
         worldFile = server == null ? null : server.getWorldPath(LevelResource.ROOT).resolve("speedrun_sixteen_timer.properties");
+        enabled = nextWorldIsRun;
+        nextWorldIsRun = false;
         if (worldFile == null || !Files.exists(worldFile)) return;
         Properties p = new Properties();
         try (InputStream in = Files.newInputStream(worldFile)) { p.load(in); } catch (IOException e) { return; }
@@ -143,6 +156,8 @@ final class RunTimer {
         igt = Long.parseLong(p.getProperty("igt", "0"));
         rta = Long.parseLong(p.getProperty("rta", "0"));
         for (Split s : Split.values()) splits[s.ordinal()] = Long.parseLong(p.getProperty("split." + s.name(), "0"));
+        // Files saved before the toggle existed have no "enabled": a run already in progress stays timed.
+        enabled = Boolean.parseBoolean(p.getProperty("enabled", "" + started));
         inBastion = reached(Split.BASTION);
         inFortress = reached(Split.FORTRESS);
         inStronghold = reached(Split.STRONGHOLD);
@@ -155,8 +170,9 @@ final class RunTimer {
     }
 
     static void save() {
-        if (worldFile == null || !started) return;
+        if (worldFile == null || !started && !enabled && !Files.exists(worldFile)) return;
         Properties p = new Properties();
+        p.setProperty("enabled", "" + enabled);
         p.setProperty("started", "" + started);
         p.setProperty("finished", "" + finished);
         p.setProperty("igt", "" + igt);
