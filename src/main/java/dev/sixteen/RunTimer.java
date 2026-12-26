@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
@@ -125,15 +124,11 @@ final class RunTimer {
         ServerLevel level = p.level();
         BlockPos pos = p.blockPosition();
         if (level.dimension() == Level.NETHER) {
-            if (!inBastion) inBastion = inside(level, pos, BuiltinStructures.BASTION_REMNANT);
-            if (!inFortress) inFortress = inside(level, pos, BuiltinStructures.FORTRESS);
+            if (!inBastion) inBastion = Compat.insideStructure(level, pos, BuiltinStructures.BASTION_REMNANT);
+            if (!inFortress) inFortress = Compat.insideStructure(level, pos, BuiltinStructures.FORTRESS);
         } else if (level.dimension() == Level.OVERWORLD && !inStronghold) {
-            inStronghold = inside(level, pos, BuiltinStructures.STRONGHOLD);
+            inStronghold = Compat.insideStructure(level, pos, BuiltinStructures.STRONGHOLD);
         }
-    }
-
-    static boolean inside(ServerLevel level, BlockPos pos, ResourceKey<Structure> key) {
-        return level.structureManager().getStructureWithPieceAt(pos, h -> h.is(key)).isValid();
     }
 
     private static void joinWorld(Minecraft mc) {

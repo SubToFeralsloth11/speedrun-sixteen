@@ -1,11 +1,22 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' }
-version = '1.0.0+26.2'
+def mc = project.findProperty('mc') ?: '26.4'
+def deps = [
+  '26.2': [loader: '0.19.3', api: '0.156.0+26.2', range: '>=26.2 <26.3'],
+  '26.4': [loader: '0.20.1', api: '0.169.3+26.4', range: '>=26.4 <26.5'],
+][mc]
+version = "1.0.0+${mc}"
 group = 'dev.sixteen'
 base { archivesName = 'speedrun-sixteen' }
+// Version-specific API calls and the piglin bartering table (its format changed) live in src/mc<version>.
+sourceSets { main { java { srcDir "src/mc${mc}/java" }; resources { srcDir "src/mc${mc}/resources" } } }
 dependencies {
-  minecraft 'com.mojang:minecraft:26.2'
-  implementation 'net.fabricmc:fabric-loader:0.19.3'
-  implementation 'net.fabricmc.fabric-api:fabric-api:0.156.0+26.2'
+  minecraft "com.mojang:minecraft:${mc}"
+  implementation "net.fabricmc:fabric-loader:${deps.loader}"
+  implementation "net.fabricmc.fabric-api:fabric-api:${deps.api}"
 }
 tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
-processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+processResources {
+  inputs.property 'version', project.version
+  inputs.property 'range', deps.range
+  filesMatching('fabric.mod.json') { expand 'version': project.version, 'range': deps.range }
+}

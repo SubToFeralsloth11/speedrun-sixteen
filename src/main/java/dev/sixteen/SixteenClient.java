@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -23,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.Level;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,7 +37,7 @@ public final class SixteenClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Config.load();
-        resetKey = key("reset", GLFW.GLFW_KEY_F10);
+        resetKey = key("reset", InputConstants.KEY_F10);
         timerKey = key("timer", InputConstants.UNKNOWN.getValue());
         clearEyesKey = key("clear_eyes", InputConstants.UNKNOWN.getValue());
         ClientTickEvents.END_CLIENT_TICK.register(SixteenClient::clientTick);
@@ -49,7 +47,7 @@ public final class SixteenClient implements ClientModInitializer {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p != null) RunTimer.serverCheck(p);
         });
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("speedrun_sixteen", "hud"), (g, dt) -> renderHud(g));
+        Compat.addHud(Identifier.fromNamespaceAndPath("speedrun_sixteen", "hud"), SixteenClient::renderHud);
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (screen instanceof WinScreen) RunTimer.finish();
             else if (screen instanceof TitleScreen) {
@@ -80,7 +78,7 @@ public final class SixteenClient implements ClientModInitializer {
     static Component difficultyLabel() { return Component.literal("Difficulty: ").append(Config.difficulty.getDisplayName()); }
 
     static KeyMapping key(String name, int code) {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.speedrun_sixteen." + name, InputConstants.Type.KEYSYM, code, CATEGORY));
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.speedrun_sixteen." + name, Compat.KEYBOARD, code, CATEGORY));
     }
 
     static void clientTick(Minecraft mc) {
